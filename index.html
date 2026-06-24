@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz – To Be | Thì Hiện Tại Đơn</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#eef2f7;min-height:100vh;display:flex;justify-content:center;padding:20px 12px}
+.screen{display:none;width:100%;max-width:680px}
+.screen.active{display:block}
+.name-card{background:#fff;border-radius:18px;padding:44px 36px;text-align:center;box-shadow:0 4px 20px rgba(0,0,0,.09)}
+.name-card .icon{font-size:48px;margin-bottom:14px}
+.name-card h1{font-size:22px;font-weight:700;color:#1e293b;margin-bottom:6px}
+.name-card .subtitle{font-size:14px;color:#64748b;margin-bottom:26px}
+.meta-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:30px}
+.meta-badge{background:#f1f5f9;border-radius:8px;padding:9px 16px;font-size:13px;color:#475569;display:flex;align-items:center;gap:5px}
+.meta-badge b{color:#0f172a}
+.name-input{width:100%;padding:13px 16px;font-size:15px;border:2px solid #e2e8f0;border-radius:10px;outline:none;margin-bottom:14px;transition:border-color .2s;color:#1e293b}
+.name-input:focus{border-color:#3b82f6}
+.name-input::placeholder{color:#94a3b8}
+.btn-start{width:100%;padding:14px;font-size:15px;font-weight:700;background:#3b82f6;color:#fff;border:none;border-radius:10px;cursor:pointer;letter-spacing:.02em;transition:background .2s,transform .1s}
+.btn-start:hover:not(:disabled){background:#2563eb}
+.btn-start:active:not(:disabled){transform:scale(.98)}
+.btn-start:disabled{background:#cbd5e1;cursor:not-allowed}
+.name-note{font-size:12px;color:#94a3b8;margin-top:12px}
+#screen-quiz{padding-top:0}
+.quiz-header{background:#fff;border-radius:14px;padding:13px 18px;display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.07);position:sticky;top:0;z-index:10}
+.hdr-left{display:flex;flex-direction:column;gap:2px}
+.hdr-name{font-size:14px;color:#1e293b;font-weight:600}
+.hdr-progress{font-size:12px;color:#64748b}
+.timer-wrap{text-align:right}
+.timer{font-size:22px;font-weight:800;color:#1e293b;font-variant-numeric:tabular-nums;letter-spacing:.03em}
+.timer.warn{color:#dc2626;animation:pulse .8s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
+.timer-label{font-size:10px;color:#94a3b8;text-align:right;margin-top:1px}
+.q-list{display:flex;flex-direction:column;gap:10px;padding-bottom:80px}
+.q-card{background:#fff;border-radius:12px;padding:16px 18px;box-shadow:0 1px 5px rgba(0,0,0,.06)}
+.q-label{font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.09em;margin-bottom:8px}
+.q-text{font-size:15px;color:#1e293b;line-height:1.55;margin-bottom:13px}
+.blank{display:inline-block;background:#dbeafe;color:#1d4ed8;font-weight:700;padding:1px 7px;border-radius:5px;letter-spacing:.05em;font-size:15px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+@media(max-width:400px){.opts{grid-template-columns:1fr}}
+.opt-btn{display:flex;align-items:center;gap:8px;padding:9px 12px;background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:8px;cursor:pointer;font-size:14px;color:#334155;transition:all .13s;text-align:left;width:100%}
+.opt-btn:hover{border-color:#93c5fd;background:#eff6ff}
+.opt-btn.chosen{border-color:#3b82f6;background:#eff6ff;color:#1d4ed8;font-weight:600}
+.opt-letter{width:22px;height:22px;min-width:22px;border-radius:50%;background:#e2e8f0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#64748b;transition:all .13s}
+.opt-btn.chosen .opt-letter{background:#3b82f6;color:#fff}
+.submit-bar{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e2e8f0;padding:11px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;z-index:20}
+.bar-count{font-size:13px;color:#64748b}
+.bar-count b{color:#1e293b}
+.btn-submit{padding:11px 28px;font-size:15px;font-weight:700;background:#10b981;color:#fff;border:none;border-radius:10px;cursor:pointer;transition:background .15s,transform .1s;letter-spacing:.02em}
+.btn-submit:hover:not(:disabled){background:#059669}
+.btn-submit:active:not(:disabled){transform:scale(.97)}
+.btn-submit:disabled{background:#cbd5e1;cursor:not-allowed}
+.result-card{background:#fff;border-radius:18px;padding:40px 28px;text-align:center;box-shadow:0 4px 20px rgba(0,0,0,.09);margin-top:16px}
+.result-icon{font-size:60px;margin-bottom:10px}
+.result-greeting{font-size:18px;font-weight:700;color:#1e293b;margin-bottom:4px}
+.result-name-label{font-size:13px;color:#64748b;margin-bottom:22px}
+.scores-row{display:flex;gap:10px;justify-content:center;margin-bottom:22px}
+.score-box{background:#f8fafc;border-radius:12px;padding:16px 18px;min-width:90px;flex:1;max-width:120px}
+.score-box .num{font-size:30px;font-weight:800;line-height:1}
+.score-box .lbl{font-size:11px;color:#94a3b8;margin-top:4px;font-weight:500}
+.box-correct .num{color:#10b981}
+.box-wrong .num{color:#ef4444}
+.box-pct .num{color:#6366f1}
+.verdict-pass{background:#f0fdf4;border:1.5px solid #86efac;border-radius:12px;padding:16px 20px;margin-bottom:20px}
+.verdict-pass p{color:#15803d;font-size:14px;font-weight:500;line-height:1.6}
+.verdict-fail{background:#fef2f2;border:1.5px solid #fca5a5;border-radius:12px;padding:16px 20px;margin-bottom:20px}
+.verdict-fail p{color:#b91c1c;font-size:14px;font-weight:500;line-height:1.6}
+.btn-retry{width:100%;padding:14px;font-size:15px;font-weight:700;border:none;border-radius:10px;cursor:pointer;transition:background .15s,transform .1s;letter-spacing:.02em;margin-top:4px}
+.btn-retry:active{transform:scale(.97)}
+.btn-retry.must{background:#ef4444;color:#fff}
+.btn-retry.must:hover{background:#dc2626}
+.btn-retry.optional{background:#6366f1;color:#fff}
+.btn-retry.optional:hover{background:#4f46e5}
+</style>
+</head>
+<body>
+<div class="screen active" id="screen-name">
+  <div class="name-card">
+    <div class="icon">📝</div>
+    <h1>Quiz – To Be</h1>
+    <p class="subtitle">Thì hiện tại đơn – am / is / are</p>
+    <div class="meta-row">
+      <div class="meta-badge">⏱ <b>15 phút</b></div>
+      <div class="meta-badge">📋 <b>30 câu</b></div>
+      <div class="meta-badge">🎯 Đạt khi sai ≤ <b>5 câu</b></div>
+    </div>
+    <input class="name-input" id="name-input" type="text" placeholder="Nhập họ và tên của em..." maxlength="60" oninput="checkName()" onkeydown="if(event.key==='Enter')startQuiz()">
+    <button class="btn-start" id="btn-start" onclick="startQuiz()" disabled>Bắt đầu làm bài →</button>
+    <p class="name-note">Nhập đủ 2 ký tự trở lên để mở khoá bài thi</p>
+  </div>
+</div>
+<div class="screen" id="screen-quiz">
+  <div class="quiz-header">
+    <div class="hdr-left">
+      <div class="hdr-name" id="hdr-name"></div>
+      <div class="hdr-progress" id="hdr-progress">Đã trả lời: 0 / 30</div>
+    </div>
+    <div class="timer-wrap">
+      <div class="timer" id="timer">15:00</div>
+      <div class="timer-label">Thời gian còn lại</div>
+    </div>
+  </div>
+  <div class="q-list" id="q-list"></div>
+  <div class="submit-bar">
+    <div class="bar-count" id="bar-count">Đã chọn: <b>0</b> / 30 câu</div>
+    <button class="btn-submit" id="btn-submit" onclick="submitQuiz()" disabled>Nộp bài</button>
+  </div>
+</div>
+<div class="screen" id="screen-result">
+  <div class="result-card">
+    <div class="result-icon" id="r-icon">🏆</div>
+    <div class="result-greeting" id="r-greeting"></div>
+    <div class="result-name-label" id="r-namelabel"></div>
+    <div class="scores-row">
+      <div class="score-box box-correct"><div class="num" id="r-correct">–</div><div class="lbl">Câu đúng</div></div>
+      <div class="score-box box-wrong"><div class="num" id="r-wrong">–</div><div class="lbl">Câu sai</div></div>
+      <div class="score-box box-pct"><div class="num" id="r-pct">–</div><div class="lbl">% đúng</div></div>
+    </div>
+    <div id="r-verdict"></div>
+    <button class="btn-retry" id="btn-retry" onclick="retakeQuiz()">🔄 Làm lại toàn bộ</button>
+  </div>
+</div>
+<script>
+const TOTAL=30,TIMER_SECS=900,MAX_WRONG=5;
+const QS=[
+  {q:'She ___ a student.',opts:['am','is','are','be'],a:1},
+  {q:'They ___ very happy today.',opts:['am','be','is','are'],a:3},
+  {q:'I ___ from Vietnam.',opts:['is','are','am','be'],a:2},
+  {q:'He ___ my best friend.',opts:['are','am','is','be'],a:2},
+  {q:'We ___ in the same class.',opts:['is','am','are','be'],a:2},
+  {q:'The cat ___ on the sofa.',opts:['are','is','am','be'],a:1},
+  {q:'You ___ a very good student.',opts:['am','be','is','are'],a:3},
+  {q:'My parents ___ at home now.',opts:['is','am','be','are'],a:3},
+  {q:'It ___ a sunny day.',opts:['are','am','is','be'],a:2},
+  {q:'Tom and Jerry ___ cartoon characters.',opts:['is','am','be','are'],a:3},
+  {q:'I ___ twelve years old.',opts:['are','is','am','be'],a:2},
+  {q:'She ___ not tired at all.',opts:['am','are','be','is'],a:3},
+  {q:'The dogs ___ in the garden.',opts:['is','am','be','are'],a:3},
+  {q:'Mr. Long ___ our English teacher.',opts:['are','am','is','be'],a:2},
+  {q:'The children ___ at school.',opts:['is','am','are','be'],a:2},
+  {q:'The book ___ on the desk.',opts:['are','am','be','is'],a:3},
+  {q:'You and I ___ classmates.',opts:['am','is','are','be'],a:2},
+  {q:'My sister ___ tall and beautiful.',opts:['are','am','be','is'],a:3},
+  {q:'That ___ my bag.',opts:['are','am','is','be'],a:2},
+  {q:'Those ___ my books.',opts:['is','am','are','be'],a:2},
+  {q:'I ___ not angry with you.',opts:['are','is','am','be'],a:2},
+  {q:'The weather ___ hot in summer.',opts:['am','are','be','is'],a:3},
+  {q:'My friends and I ___ in the same group.',opts:['is','be','am','are'],a:3},
+  {q:'She ___ not at home right now.',opts:['am','are','is','be'],a:2},
+  {q:'The bird ___ singing in the tree.',opts:['are','am','be','is'],a:3},
+  {q:'They ___ not from Japan.',opts:['am','is','are','be'],a:2},
+  {q:'Nam ___ a hard-working boy.',opts:['are','am','be','is'],a:3},
+  {q:'My school ___ very big and beautiful.',opts:['are','am','is','be'],a:2},
+  {q:'You ___ always helpful to others.',opts:['am','is','be','are'],a:3},
+  {q:'I ___ very proud of my class.',opts:['are','is','am','be'],a:2},
+];
+let studentName='',answers=new Array(TOTAL).fill(-1),timerHandle=null,secsLeft=TIMER_SECS,isDone=false;
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo({top:0,behavior:'smooth'});}
+function checkName(){const v=document.getElementById('name-input').value.trim();document.getElementById('btn-start').disabled=(v.length<2);}
+function startQuiz(){const raw=document.getElementById('name-input').value.trim();if(raw.length<2)return;studentName=raw;answers=new Array(TOTAL).fill(-1);isDone=false;buildQuestions();document.getElementById('hdr-name').textContent=studentName;updateProgress();showScreen('screen-quiz');startTimer();}
+function buildQuestions(){const list=document.getElementById('q-list');list.innerHTML='';QS.forEach((q,qi)=>{const card=document.createElement('div');card.className='q-card';const qHtml=q.q.replace('___','<span class="blank">___</span>');card.innerHTML='<div class="q-label">Câu '+(qi+1)+' / '+TOTAL+'</div><div class="q-text">'+qHtml+'</div><div class="opts" id="opts-'+qi+'"></div>';list.appendChild(card);const optsDiv=card.querySelector('#opts-'+qi);const LETTERS=['A','B','C','D'];q.opts.forEach((opt,oi)=>{const btn=document.createElement('button');btn.className='opt-btn';btn.innerHTML='<span class="opt-letter">'+LETTERS[oi]+'</span>'+opt;btn.onclick=()=>choose(qi,oi);optsDiv.appendChild(btn);});});}
+function choose(qi,oi){if(isDone)return;answers[qi]=oi;const optsDiv=document.getElementById('opts-'+qi);optsDiv.querySelectorAll('.opt-btn').forEach((b,i)=>{b.classList.toggle('chosen',i===oi);});updateProgress();}
+function updateProgress(){const done=answers.filter(a=>a!==-1).length;document.getElementById('hdr-progress').textContent='Đã trả lời: '+done+' / '+TOTAL;document.getElementById('bar-count').innerHTML='Đã chọn: <b>'+done+'</b> / '+TOTAL+' câu';document.getElementById('btn-submit').disabled=(done<TOTAL);}
+function startTimer(){secsLeft=TIMER_SECS;renderTimer();timerHandle=setInterval(()=>{secsLeft--;renderTimer();if(secsLeft<=0){clearInterval(timerHandle);submitQuiz();}},1000);}
+function renderTimer(){const m=Math.floor(secsLeft/60).toString().padStart(2,'0'),s=(secsLeft%60).toString().padStart(2,'0'),el=document.getElementById('timer');el.textContent=m+':'+s;el.classList.toggle('warn',secsLeft<=60);}
+function submitQuiz(){if(isDone)return;isDone=true;clearInterval(timerHandle);let wrong=0;QS.forEach((q,qi)=>{if(answers[qi]!==q.a)wrong++;});const correct=TOTAL-wrong,pct=Math.round(correct/TOTAL*100),passed=wrong<=MAX_WRONG;document.getElementById('r-icon').textContent=passed?'🏆':'😢';document.getElementById('r-greeting').textContent=passed?'Chúc mừng em đã đạt yêu cầu!':'Chưa đạt — em cần ôn lại!';document.getElementById('r-namelabel').textContent='Học sinh: '+studentName;document.getElementById('r-correct').textContent=correct;document.getElementById('r-wrong').textContent=wrong;document.getElementById('r-pct').textContent=pct+'%';const verdictEl=document.getElementById('r-verdict'),retryBtn=document.getElementById('btn-retry');if(passed){verdictEl.innerHTML='<div class="verdict-pass"><p>✅ Em sai <b>'+wrong+'/'+TOTAL+'</b> câu — vượt ngưỡng đạt (≤ '+MAX_WRONG+' câu sai).<br>Kết quả: '+pct+'%. Rất tốt, hãy tiếp tục phát huy!</p></div>';retryBtn.textContent='🔄 Làm lại để luyện tập thêm';retryBtn.className='btn-retry optional';}else{verdictEl.innerHTML='<div class="verdict-fail"><p>❌ Em sai <b>'+wrong+'/'+TOTAL+'</b> câu — cần sai ≤ '+MAX_WRONG+' câu để đạt.<br>Ôn lại kiến thức về <b>am / is / are</b> rồi làm lại bài nhé!</p></div>';retryBtn.textContent='🔄 Làm lại toàn bộ (bắt buộc)';retryBtn.className='btn-retry must';}showScreen('screen-result');}
+function retakeQuiz(){answers=new Array(TOTAL).fill(-1);isDone=false;clearInterval(timerHandle);buildQuestions();document.getElementById('hdr-name').textContent=studentName;updateProgress();showScreen('screen-quiz');startTimer();}
+</script>
+</body>
+</html>
